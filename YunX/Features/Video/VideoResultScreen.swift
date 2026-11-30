@@ -98,14 +98,18 @@ struct VideoResultScreen: View {
                 .padding(.top, 4)
                 .padding(.bottom, 30)
             }
-            .scrollIndicators(.hidden)
+            
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            bottomBar
-                .padding(.horizontal, AuroraMetrics.pagePadding)
-                .padding(.top, 6)
-                .padding(.bottom, 8)
-        }
+        .overlay(
+            VStack {
+                Spacer()
+                bottomBar
+                    .padding(.horizontal, AuroraMetrics.pagePadding)
+                    .padding(.top, 6)
+                    .padding(.bottom, 8)
+            },
+            alignment: .bottom
+        )
         .sheet(item: $preview) { media in
             MediaPreviewScreen(media: media)
         }
@@ -133,7 +137,7 @@ struct VideoResultScreen: View {
                 }
                 Text(result.title.isEmpty ? "未命名作品" : result.title)
                     .font(AuroraFont.titleLarge)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !result.author.isEmpty {
@@ -143,7 +147,7 @@ struct VideoResultScreen: View {
                         }
                         Text(result.author)
                             .font(AuroraFont.labelMedium)
-                            .foregroundStyle(Aurora.inkSoft)
+                            .foregroundColor(Aurora.inkSoft)
                         Spacer(minLength: 0)
                         TextLinkButton(text: "打开原链接", systemIcon: "arrow.up.right") {
                             if let url = URL(string: result.url) { UIApplication.shared.open(url) }
@@ -162,10 +166,10 @@ struct VideoResultScreen: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle.fill")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Aurora.warning)
+                .foregroundColor(Aurora.warning)
             Text(text)
                 .font(AuroraFont.bodySmall)
-                .foregroundStyle(Aurora.inkSoft)
+                .foregroundColor(Aurora.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -179,12 +183,12 @@ struct VideoResultScreen: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("正文")
                     .font(AuroraFont.labelLarge)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
                 Text(result.text)
                     .font(AuroraFont.bodyMedium)
-                    .foregroundStyle(Aurora.inkSoft)
+                    .foregroundColor(Aurora.inkSoft)
                     .lineLimit(8)
-                    .textSelection(.enabled)
+                    
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -200,11 +204,11 @@ struct VideoResultScreen: View {
                 } label: {
                     ZStack {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Aurora.brand.tint(0.10))
+                            .fill(Aurora.brand)
                             .frame(width: 46, height: 46)
                         Image(systemName: "play.fill")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(Aurora.brand)
+                            .foregroundColor(Aurora.brand)
                     }
                 }
                 .buttonStyle(.plain)
@@ -212,7 +216,7 @@ struct VideoResultScreen: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(media.fileName.isEmpty ? "视频" : media.fileName)
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                         .lineLimit(1)
                     HStack(spacing: 6) {
                         if !media.quality.isEmpty {
@@ -226,7 +230,7 @@ struct VideoResultScreen: View {
                         }
                         Text(media.sizeText)
                             .font(.system(size: 11))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                     }
                 }
 
@@ -299,10 +303,10 @@ struct VideoResultScreen: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(result.platform.displayName)
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                     Text("已选 \(resolve.selectedMediaIDs.count) / \(result.medias.count)")
                         .font(.system(size: 11))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                 }
                 Spacer(minLength: 0)
                 SmallTonalButton(text: "全部下载", systemIcon: "arrow.down.circle") {
@@ -322,7 +326,7 @@ struct VideoResultScreen: View {
     private var disclaimer: some View {
         Text("内容版权归原作者所有，下载仅用于个人学习与备份，请勿传播。")
             .font(.system(size: 11))
-            .foregroundStyle(Aurora.muted)
+            .foregroundColor(Aurora.muted)
             .padding(.horizontal, 6)
             .padding(.top, 6)
     }

@@ -26,7 +26,7 @@ final class ILanzouAdapter: PanAPI {
     private static let pageSize = 60
     private static let webUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
-    private let client = HTTPClient.desktop
+    private static let client = HTTPClient.desktop
     private var cachedUUID: String?
 
     private init() {}
@@ -74,11 +74,11 @@ final class ILanzouAdapter: PanAPI {
         let headers = Self.headers(referer: "\(Self.webSite)/s/\(snapshot.shareId)")
 
         var link: String?
-        if let redirected = try? await client.firstRedirectLocation(url, headers: headers),
+        if let redirected = try? await Self.client.firstRedirectLocation(url, headers: headers),
            !redirected.isEmpty {
             link = redirected
         } else {
-            let response = try await client.get(url, headers: headers)
+            let response = try await Self.client.get(url, headers: headers)
             if let json = response.jsonObject as? [String: Any] {
                 link = JSONSearch.string(in: json, keys: ["url"])
                 if link == nil {
@@ -125,7 +125,7 @@ final class ILanzouAdapter: PanAPI {
             params.append(("offset", String(page)))
             params.append(("limit", String(Self.pageSize)))
 
-            let json = try await shareJSON("\(Self.shareBase)/unproved/share/list?" + Self.query(params))
+            let json = try await Self.shareJSON("\(Self.shareBase)/unproved/share/list?" + Self.query(params))
             guard let list = json["list"] as? [[String: Any]] else { break }
             if list.isEmpty { break }
 
@@ -178,7 +178,7 @@ final class ILanzouAdapter: PanAPI {
             ("extra", "2")
         ]
         let url = "\(Self.apiBase)/unproved/getUuid?" + Self.query(params)
-        let json = try await client.getJSON(url, headers: Self.headers(referer: "\(Self.webSite)/"))
+        let json = try await Self.client.getJSON(url, headers: Self.headers(referer: "\(Self.webSite)/"))
         let uuid = JSONSearch.str(json, "uuid")
         guard uuid.count >= 8, uuid.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
             throw PanError.message("蓝奏优享没有返回有效的设备标识，请稍后重试")
@@ -202,7 +202,7 @@ final class ILanzouAdapter: PanAPI {
     }
 
     private static func shareJSON(_ url: String) async throws -> [String: Any] {
-        let response = try await client.get(url, headers: headers(referer: "\(webSite)/"))
+        let response = try await Self.client.get(url, headers: headers(referer: "\(webSite)/"))
         guard let json = response.jsonObject as? [String: Any] else {
             throw PanError.message("蓝奏优享返回的数据格式异常")
         }

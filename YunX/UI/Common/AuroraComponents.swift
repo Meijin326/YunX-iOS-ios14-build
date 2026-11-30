@@ -10,53 +10,48 @@ import SwiftUI
 /// 规则：**背景可以淡，内容必须实**。色晕只存在于卡片之间的缝隙里。
 struct AuroraBackdrop: View {
     var body: some View {
+        if #available(iOS 15, *) {
+            CanvasBackdrop()
+        } else {
+            // iOS 14 退化：纯色底 + 两团静态径向渐变
+            ZStack {
+                Aurora.canvas
+                GeometryReader { geo in
+                    Circle()
+                        .fill(RadialGradient(gradient: Gradient(colors: [Aurora.brand.opacity(0.11), .clear]),
+                                             center: .center, startRadius: 0, endRadius: geo.size.width * 0.85))
+                        .frame(width: geo.size.width * 1.7, height: geo.size.width * 1.7)
+                        .position(x: geo.size.width * 0.16, y: geo.size.height * 0.02)
+                    Circle()
+                        .fill(RadialGradient(gradient: Gradient(colors: [Aurora.teal.opacity(0.08), .clear]),
+                                             center: .center, startRadius: 0, endRadius: geo.size.width * 0.8))
+                        .frame(width: geo.size.width * 1.6, height: geo.size.width * 1.6)
+                        .position(x: geo.size.width * 1.04, y: geo.size.height * 0.68)
+                }
+            }
+        }
+    }
+}
+
+@available(iOS 15, *)
+private struct CanvasBackdrop: View {
+    var body: some View {
         Canvas { context, size in
-            context.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .color(Aurora.canvas)
-            )
-            drawGlow(
-                in: &context,
-                size: size,
-                color: Aurora.brand.opacity(0.11),
-                center: CGPoint(x: size.width * 0.16, y: size.height * 0.02),
-                radius: size.width * 0.85
-            )
-            drawGlow(
-                in: &context,
-                size: size,
-                color: Aurora.teal.opacity(0.08),
-                center: CGPoint(x: size.width * 1.04, y: size.height * 0.68),
-                radius: size.width * 0.80
-            )
-            drawGlow(
-                in: &context,
-                size: size,
-                color: Aurora.rose.opacity(0.05),
-                center: CGPoint(x: size.width * 0.02, y: size.height * 0.98),
-                radius: size.width * 0.70
-            )
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Aurora.canvas))
+            drawGlow(in: &context, size: size, color: Aurora.brand.opacity(0.11),
+                     center: CGPoint(x: size.width * 0.16, y: size.height * 0.02), radius: size.width * 0.85)
+            drawGlow(in: &context, size: size, color: Aurora.teal.opacity(0.08),
+                     center: CGPoint(x: size.width * 1.04, y: size.height * 0.68), radius: size.width * 0.80)
+            drawGlow(in: &context, size: size, color: Aurora.rose.opacity(0.05),
+                     center: CGPoint(x: size.width * 0.02, y: size.height * 0.98), radius: size.width * 0.70)
         }
         .ignoresSafeArea()
     }
 
-    private func drawGlow(
-        in context: inout GraphicsContext,
-        size: CGSize,
-        color: Color,
-        center: CGPoint,
-        radius: CGFloat
-    ) {
+    private func drawGlow(in context: inout GraphicsContext, size: CGSize, color: Color, center: CGPoint, radius: CGFloat) {
         let shading = GraphicsContext.Shading.radialGradient(
-            Gradient(colors: [color, .clear]),
-            center: center,
-            startRadius: 0,
-            endRadius: max(radius, 1)
-        )
-        context.fill(
-            Path(CGRect(origin: .zero, size: size)),
-            with: shading
-        )
+            Gradient(colors: [color, .clear]), center: center, startRadius: 0, endRadius: max(radius, 1))
+        context.fill(Path(CGRect(origin: .zero, size: size)), with: shading)
     }
 }
 
@@ -76,7 +71,7 @@ struct AppTopBar<Actions: View>: View {
                 Button(action: onBack) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                         .frame(width: AuroraMetrics.iconButtonSize, height: AuroraMetrics.iconButtonSize)
                         .contentShape(Rectangle())
                 }
@@ -88,13 +83,13 @@ struct AppTopBar<Actions: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(onBack == nil ? AuroraFont.headlineSmall : AuroraFont.titleLarge)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 if let subtitle {
                     Text(subtitle)
                         .font(AuroraFont.bodySmall)
-                        .foregroundStyle(Aurora.inkSoft)
+                        .foregroundColor(Aurora.inkSoft)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -176,12 +171,12 @@ struct StatusPill: View {
                 .frame(width: 6, height: 6)
             Text(text)
                 .font(AuroraFont.labelSmall)
-                .foregroundStyle(color)
+                .foregroundColor(color)
                 .lineLimit(1)
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 4)
-        .background(Capsule().fill(color.tint(0.13)))
+        .background(Capsule().fill(color))
         .contentShape(Capsule())
         .onTapGesture { onTap?() }
     }
@@ -203,13 +198,13 @@ struct Monogram: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .fill(tone.tint(0.13))
+            .fill(tone)
             .frame(width: size, height: size)
             .overlay(
                 Text(letter)
                     .font(AuroraFont.titleMedium)
-                    .fontWeight(.bold)
-                    .foregroundStyle(tone)
+                    
+                    .foregroundColor(tone)
             )
     }
 }
@@ -218,7 +213,9 @@ struct Monogram: View {
 
 /// 空状态插画：云 + 下箭头。
 struct DownloadIllustration: View {
+    @ViewBuilder
     var body: some View {
+        if #available(iOS 15, *) {
         Canvas { context, size in
             let w = size.width
             let h = size.height
@@ -276,13 +273,21 @@ struct DownloadIllustration: View {
                 with: .color(Color.white.opacity(0.9))
             )
         }
-        .frame(width: 152, height: 122)
+            .frame(width: 152, height: 122)
+        } else {
+            Image(systemName: "arrow.down.to.line")
+                .font(.system(size: 54))
+                .foregroundColor(Aurora.brand.opacity(0.55))
+                .frame(width: 152, height: 122)
+        }
     }
 }
 
 /// 空状态插画：搜索放大镜。
 struct SearchIllustration: View {
+    @ViewBuilder
     var body: some View {
+        if #available(iOS 15, *) {
         Canvas { context, size in
             let w = size.width
             let h = size.height
@@ -310,13 +315,21 @@ struct SearchIllustration: View {
                 with: .color(primary)
             )
         }
-        .frame(width: 152, height: 122)
+            .frame(width: 152, height: 122)
+        } else {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 54))
+                .foregroundColor(Aurora.brand.opacity(0.55))
+                .frame(width: 152, height: 122)
+        }
     }
 }
 
 /// 空状态插画：文件列表。
 struct FileListIllustration: View {
+    @ViewBuilder
     var body: some View {
+        if #available(iOS 15, *) {
         Canvas { context, size in
             let w = size.width
             let h = size.height
@@ -357,7 +370,13 @@ struct FileListIllustration: View {
                 with: .color(Color.white.opacity(0.9))
             )
         }
-        .frame(width: 152, height: 122)
+            .frame(width: 152, height: 122)
+        } else {
+            Image(systemName: "doc.text")
+                .font(.system(size: 54))
+                .foregroundColor(Aurora.brand.opacity(0.55))
+                .frame(width: 152, height: 122)
+        }
     }
 }
 
@@ -374,22 +393,22 @@ struct EmptyStateView<Action: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Aurora.brand.tint(0.10))
+                .fill(Aurora.brand)
                 .frame(width: 72, height: 72)
                 .overlay(
                     Image(systemName: systemIcon)
                         .font(.system(size: 34, weight: .regular))
-                        .foregroundStyle(Aurora.brand)
+                        .foregroundColor(Aurora.brand)
                 )
             Spacer().frame(height: 16)
             Text(title)
                 .font(AuroraFont.titleLarge)
-                .foregroundStyle(Aurora.ink)
+                .foregroundColor(Aurora.ink)
             if let message {
                 Spacer().frame(height: 4)
                 Text(message)
                     .font(AuroraFont.bodySmall)
-                    .foregroundStyle(Aurora.inkSoft)
+                    .foregroundColor(Aurora.inkSoft)
                     .multilineTextAlignment(.center)
             }
             Spacer().frame(height: 14)

@@ -71,15 +71,16 @@ struct ShareBrowserScreen: View {
                             Label("用浏览器打开", systemImage: "safari")
                         }
                         Divider()
-                        Button(role: .destructive) {
+                        Button {
                             resolve.reset()
                         } label: {
                             Label("退出分享", systemImage: "xmark")
+                                .foregroundColor(.red)
                         }
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(Aurora.inkSoft)
+                            .foregroundColor(Aurora.inkSoft)
                             .frame(width: 32, height: 32)
                             .background(GlassSurface(shape: Circle(), shadowRadius: 8, highlight: 0.32))
                             .contentShape(Circle())
@@ -108,25 +109,29 @@ struct ShareBrowserScreen: View {
                     .padding(.top, 6)
                     .padding(.bottom, 20)
                 }
-                .scrollIndicators(.hidden)
-                .refreshable {
-                    await resolve.refreshShare()
-                }
+                
+                
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            bottomBar
-                .padding(.horizontal, AuroraMetrics.pagePadding)
-                .padding(.top, 6)
-                .padding(.bottom, 8)
-        }
-        .alert("下载整个文件夹？", isPresented: $showFolderDownloadHint) {
-            Button("取消", role: .cancel) {}
-            Button("开始") {
-                Task { await resolve.download(entries: currentTargets()) }
-            }
-        } message: {
-            Text("会递归展开子文件夹并把所有文件加入下载队列（最多 4 层、300 个文件）。")
+        .overlay(
+            VStack {
+                Spacer()
+                bottomBar
+                    .padding(.horizontal, AuroraMetrics.pagePadding)
+                    .padding(.top, 6)
+                    .padding(.bottom, 8)
+            },
+            alignment: .bottom
+        )
+        .alert(isPresented: $showFolderDownloadHint) {
+            Alert(
+                title: Text("下载整个文件夹？"),
+                message: Text("会递归展开子文件夹并把所有文件加入下载队列（最多 4 层、300 个文件）。"),
+                primaryButton: .default(Text("开始")) {
+                    Task { await resolve.download(entries: currentTargets()) }
+                },
+                secondaryButton: .cancel(Text("取消"))
+            )
         }
     }
 
@@ -139,7 +144,7 @@ struct ShareBrowserScreen: View {
                     if pair.offset > 0 {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .bold))
-                            .foregroundStyle(Aurora.outline)
+                            .foregroundColor(Aurora.outline)
                     }
                     Button {
                         guard pair.offset != resolve.dirStack.count - 1 else { return }
@@ -147,7 +152,7 @@ struct ShareBrowserScreen: View {
                     } label: {
                         Text(pair.element.name)
                             .font(AuroraFont.labelMedium)
-                            .foregroundStyle(pair.offset == resolve.dirStack.count - 1 ? Aurora.ink : Aurora.brand)
+                            .foregroundColor(pair.offset == resolve.dirStack.count - 1 ? Aurora.ink : Aurora.brand)
                             .lineLimit(1)
                     }
                     .buttonStyle(.plain)
@@ -185,23 +190,23 @@ struct ShareBrowserScreen: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(entry.name)
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     HStack(spacing: 6) {
                         if entry.isFolder {
                             Text("文件夹")
                                 .font(.system(size: 11))
-                                .foregroundStyle(Aurora.muted)
+                                .foregroundColor(Aurora.muted)
                         } else {
                             Text(ByteCountFormatter.string(fromByteCount: entry.size, countStyle: .file))
                                 .font(.system(size: 11))
-                                .foregroundStyle(Aurora.muted)
+                                .foregroundColor(Aurora.muted)
                             if !entry.updatedText.isEmpty {
-                                Text("·").font(.system(size: 11)).foregroundStyle(Aurora.outline)
+                                Text("·").font(.system(size: 11)).foregroundColor(Aurora.outline)
                                 Text(entry.updatedText)
                                     .font(.system(size: 11))
-                                    .foregroundStyle(Aurora.muted)
+                                    .foregroundColor(Aurora.muted)
                             }
                         }
                     }
@@ -210,17 +215,17 @@ struct ShareBrowserScreen: View {
                 Spacer(minLength: 4)
 
                 if resolve.busyFileID == entry.id {
-                    ProgressView().tint(Aurora.brand)
+                    ProgressView()
                 } else if entry.isFolder {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Aurora.outline)
+                        .foregroundColor(Aurora.outline)
                 } else {
                     // 行本身已经是按钮，这里只放一个装饰性图标：
                     // 嵌套按钮在 SwiftUI 里会互相抢点击，直链/下载走 contextMenu 更稳。
                     Image(systemName: "arrow.down.circle.fill")
                         .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(Aurora.brand.opacity(0.85))
+                        .foregroundColor(Aurora.brand.opacity(0.85))
                         .frame(width: 30, height: 30)
                 }
             }
@@ -228,7 +233,7 @@ struct ShareBrowserScreen: View {
             .padding(.vertical, 10)
             .background(
                 AuroraShape.control
-                    .fill(selectedIDs.contains(entry.id) ? Aurora.brand.tint(0.07) : Color.white)
+                    .fill(selectedIDs.contains(entry.id) ? Aurora.brand : Color.white)
             )
             .overlay(
                 AuroraShape.control.stroke(
@@ -269,10 +274,10 @@ struct ShareBrowserScreen: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("已选 \(selectedIDs.count) 项")
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         Text("点击条目继续选择")
                             .font(.system(size: 11))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                     }
                     Spacer(minLength: 0)
                     SmallTonalButton(text: "全选", systemIcon: "checkmark.circle") {
@@ -292,10 +297,10 @@ struct ShareBrowserScreen: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(snapshot.platform.displayName)
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         Text("共 \(snapshot.entries.count) 项 · 点文件可先取直链")
                             .font(.system(size: 11))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                     }
                     Spacer(minLength: 0)
                     SmallTonalButton(text: "全部下载", systemIcon: "arrow.down.circle") {

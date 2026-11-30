@@ -51,7 +51,7 @@ struct DownloadScreen: View {
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(Aurora.inkSoft)
+                            .foregroundColor(Aurora.inkSoft)
                             .frame(width: 32, height: 32)
                             .background(GlassSurface(shape: Circle(), shadowRadius: 8, highlight: 0.32))
                             .contentShape(Circle())
@@ -79,7 +79,7 @@ struct DownloadScreen: View {
                     .padding(.top, 4)
                     .padding(.bottom, 28)
                 }
-                .scrollIndicators(.hidden)
+                
             }
         }
         .sheet(item: $preview) { task in
@@ -91,23 +91,21 @@ struct DownloadScreen: View {
                 headers: task.headers
             ))
         }
-        .confirmationDialog(
-            "删除「\(pendingDelete?.fileName ?? "")」？",
-            isPresented: Binding(
-                get: { pendingDelete != nil },
-                set: { if !$0 { pendingDelete = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            Button("只删任务（保留文件）") {
-                if let task = pendingDelete { downloads.remove(task.id, deleteFile: false) }
-                pendingDelete = nil
-            }
-            Button("任务和文件一起删除", role: .destructive) {
-                if let task = pendingDelete { downloads.remove(task.id, deleteFile: true) }
-                pendingDelete = nil
-            }
-            Button("取消", role: .cancel) { pendingDelete = nil }
+        .alert(isPresented: Binding(
+            get: { pendingDelete != nil },
+            set: { if !$0 { pendingDelete = nil } }
+        )) {
+            Alert(
+                title: Text("删除「\(pendingDelete?.fileName ?? "")」？"),
+                primaryButton: .destructive(Text("任务和文件一起删除")) {
+                    if let task = pendingDelete { downloads.remove(task.id, deleteFile: true) }
+                    pendingDelete = nil
+                },
+                secondaryButton: .default(Text("只删任务")) {
+                    if let task = pendingDelete { downloads.remove(task.id, deleteFile: false) }
+                    pendingDelete = nil
+                }
+            )
         }
     }
 
@@ -151,22 +149,22 @@ struct DownloadScreen: View {
                 HStack(spacing: 8) {
                     Image(systemName: downloads.isCollapsed(group) ? "chevron.right" : "chevron.down")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                     PlatformIcon(systemIcon: "folder.fill", tint: Aurora.brand, size: 28)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(group.title)
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                             .lineLimit(1)
                         Text("\(group.platformName) · \(tasks.count) 个文件")
                             .font(.system(size: 10.5))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                     }
                     Spacer(minLength: 0)
                     Text(groupProgressText(tasks))
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Aurora.brand)
-                        .monospacedDigit()
+                        .foregroundColor(Aurora.brand)
+                        
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
@@ -203,13 +201,13 @@ struct DownloadScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(task.fileName)
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                             .lineLimit(1)
                         Text(statusLine(task))
                             .font(.system(size: 11))
-                            .foregroundStyle(task.status == .failed ? Aurora.danger : Aurora.muted)
+                            .foregroundColor(task.status == .failed ? Aurora.danger : Aurora.muted)
                             .lineLimit(1)
-                            .monospacedDigit()
+                            
                     }
 
                     Spacer(minLength: 4)
@@ -251,18 +249,18 @@ struct DownloadScreen: View {
                         }
                         Spacer(minLength: 0)
                         Text(task.progressText)
-                            .foregroundStyle(Aurora.brand)
+                            .foregroundColor(Aurora.brand)
                     }
                     .font(.system(size: 10.5))
-                    .foregroundStyle(Aurora.muted)
-                    .monospacedDigit()
+                    .foregroundColor(Aurora.muted)
+                    
                 }
 
                 if task.status == .failed, !task.errorMessage.isEmpty {
                     HStack(spacing: 8) {
                         Text(task.errorMessage)
                             .font(.system(size: 11))
-                            .foregroundStyle(Aurora.danger)
+                            .foregroundColor(Aurora.danger)
                             .lineLimit(2)
                         Spacer(minLength: 0)
                         TextLinkButton(text: "重试", systemIcon: "arrow.clockwise") {
@@ -302,10 +300,11 @@ struct DownloadScreen: View {
                 Label("复制直链", systemImage: "link")
             }
             Divider()
-            Button(role: .destructive) {
+            Button {
                 pendingDelete = task
             } label: {
                 Label("删除任务", systemImage: "trash")
+                    .foregroundColor(.red)
             }
         }
     }

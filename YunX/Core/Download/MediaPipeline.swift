@@ -140,15 +140,16 @@ enum MediaMerger {
         let audioAsset = AVURLAsset(url: audioURL)
 
         let composition = AVMutableComposition()
-        guard let videoTrack = try await videoAsset.loadTracks(withMediaType: .video).first else {
+        // iOS 14 兼容：loadTracks/load(.duration) 是 iOS 15+，用同步 tracks/duration
+        guard let videoTrack = videoAsset.tracks(withMediaType: .video).first else {
             throw DownloadError.io("视频轨读取失败")
         }
-        guard let audioTrack = try await audioAsset.loadTracks(withMediaType: .audio).first else {
+        guard let audioTrack = audioAsset.tracks(withMediaType: .audio).first else {
             throw DownloadError.io("音轨读取失败")
         }
 
-        let videoDuration = try await videoAsset.load(.duration)
-        let audioDuration = try await audioAsset.load(.duration)
+        let videoDuration = videoAsset.duration
+        let audioDuration = audioAsset.duration
 
         if let target = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) {
             try target.insertTimeRange(
@@ -156,7 +157,7 @@ enum MediaMerger {
                 of: videoTrack,
                 at: .zero
             )
-            target.preferredTransform = try await videoTrack.load(.preferredTransform)
+            target.preferredTransform = videoTrack.preferredTransform
         }
         if let target = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
             try target.insertTimeRange(

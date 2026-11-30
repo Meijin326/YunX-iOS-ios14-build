@@ -158,7 +158,7 @@ struct SheetScaffold<Content: View>: View {
     var subtitle: String? = nil
     @ViewBuilder var content: () -> Content
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var dismiss
 
     var body: some View {
         ZStack {
@@ -179,7 +179,7 @@ struct SheetScaffold<Content: View>: View {
                     }
                     Spacer(minLength: 0)
                     GlassIconButton(systemIcon: "xmark", tint: Aurora.inkSoft, diameter: 30, iconSize: 12) {
-                        dismiss()
+                        dismiss.wrappedValue.dismiss()
                     }
                 }
                 .padding(.horizontal, 18)
@@ -445,11 +445,11 @@ struct RemoteImageTile: View {
         // 确定的高度提案，格子会被拉成细条或高度为 0 —— 那正是「大小不一、错落不齐」。
         Color.clear
             .aspectRatio(1, contentMode: .fit)
-            .overlay {
+            .overlay(
                 GeometryReader { geo in
                     tile(side: min(geo.size.width, geo.size.height))
                 }
-            }
+            )
             .contentShape(Rectangle())
             .onAppear { Task { await reload() } }
             .onChange(of: url) { _ in Task { await reload() } }

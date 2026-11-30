@@ -100,17 +100,19 @@ struct ToastOverlay: View {
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
                 }
-                .foregroundStyle(tint(for: toast.kind))
+                .foregroundColor(tint(for: toast.kind))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .background(GlassSurface(shape: Capsule(), highlight: 0.34))
                 .padding(.horizontal, 28)
                 .padding(.top, 6)
                 .transition(.move(edge: .top).combined(with: .opacity))
-                .task(id: toast.id) {
-                    try? await Task.sleep(nanoseconds: 2_800_000_000)
-                    withAnimation(.easeOut(duration: 0.2)) {
-                        if model.toast?.id == toast.id { model.toast = nil }
+                .onAppear {
+                    Task {
+                        try? await Task.sleep(nanoseconds: 2_800_000_000)
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            if model.toast?.id == toast.id { model.toast = nil }
+                        }
                     }
                 }
             }

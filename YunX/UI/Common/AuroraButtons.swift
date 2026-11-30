@@ -68,7 +68,7 @@ struct PrimaryButton: View {
                 expands: expands,
                 horizontalPadding: AuroraMetrics.controlButtonHPadding
             )
-            .foregroundStyle(Aurora.ink)
+            .foregroundColor(Aurora.ink)
             .background(GlassSurface(shape: AuroraShape.button, highlight: 0.32))
         }
         .buttonStyle(PressScaleStyle())
@@ -94,7 +94,7 @@ struct TonalButton: View {
                 expands: expands,
                 horizontalPadding: AuroraMetrics.controlButtonHPadding
             )
-            .foregroundStyle(Aurora.ink)
+            .foregroundColor(Aurora.ink)
             .background(GlassSurface(shape: AuroraShape.button, shadowRadius: 8, highlight: 0.26))
         }
         .buttonStyle(PressScaleStyle())
@@ -123,7 +123,7 @@ struct GradientButton: View {
                 expands: expands,
                 horizontalPadding: AuroraMetrics.controlButtonHPadding
             )
-            .foregroundStyle(Aurora.ink)
+            .foregroundColor(Aurora.ink)
             .background(GlassSurface(shape: AuroraShape.button, highlight: 0.36))
         }
         .buttonStyle(PressScaleStyle())
@@ -155,7 +155,7 @@ struct SmallTonalButton: View {
                 expands: expands,
                 horizontalPadding: AuroraMetrics.controlButtonHPadding
             )
-            .foregroundStyle(Aurora.ink)
+            .foregroundColor(Aurora.ink)
             .background(GlassSurface(shape: AuroraShape.control, shadowRadius: 6, highlight: 0.28))
         }
         .buttonStyle(PressScaleStyle(scale: 0.96))
@@ -185,7 +185,7 @@ struct DangerTonalButton: View {
                 expands: expands,
                 horizontalPadding: AuroraMetrics.controlButtonHPadding
             )
-            .foregroundStyle(Aurora.rose)
+            .foregroundColor(Aurora.rose)
             .background(GlassSurface(shape: AuroraShape.control, shadowRadius: 6, highlight: 0.28))
         }
         .buttonStyle(PressScaleStyle(scale: 0.96))
@@ -215,7 +215,7 @@ struct TextLinkButton: View {
                     .font(AuroraFont.labelMedium)
                     .lineLimit(1)
             }
-            .foregroundStyle(Aurora.brand)
+            .foregroundColor(Aurora.brand)
             .padding(.horizontal, 6)
             .padding(.vertical, 4)
             .contentShape(Rectangle())
@@ -237,7 +237,7 @@ struct GlassIconButton: View {
         Button(action: action) {
             Image(systemName: systemIcon)
                 .font(.system(size: iconSize, weight: .bold))
-                .foregroundStyle(tint)
+                .foregroundColor(tint)
                 .frame(width: diameter, height: diameter)
                 .background(GlassSurface(shape: Circle(), shadowRadius: 8, highlight: 0.32))
                 .contentShape(Circle())

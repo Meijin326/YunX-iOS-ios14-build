@@ -71,7 +71,7 @@ struct WebLoginScreen: View {
     var viewportWidth: Int? = nil
     var onCaptured: (String, String) -> Void   // (cookie, 昵称占位)
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var dismiss
 
     @State private var progress: Double = 0
     @State private var currentURL: String = ""
@@ -79,13 +79,13 @@ struct WebLoginScreen: View {
     @State private var noCookieHint = false
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             ZStack {
                 AuroraBackdrop()
                 VStack(spacing: 0) {
                     if progress < 1 {
                         ProgressView(value: progress)
-                            .tint(Aurora.brand)
+                            
                             .padding(.horizontal, 16)
                             .padding(.top, 6)
                     }
@@ -102,30 +102,34 @@ struct WebLoginScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button("取消") { dismiss.wrappedValue.dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") {
                         Task { await capture(manual: true) }
                     }
-                    .fontWeight(.semibold)
+                    
                 }
             }
-            .task {
-                // 登录页里 Cookie 是逐步写入的，轮询几次直到拿到关键 Cookie
-                for _ in 0..<60 {
-                    try? await Task.sleep(nanoseconds: 2_000_000_000)
-                    if captured { return }
-                    if await WebCookieGrabber.hasLoginCookie(domain: cookieDomain) {
-                        await capture(manual: false)
-                        return
+            .onAppear {
+                Task {
+                    // 登录页里 Cookie 是逐步写入的，轮询几次直到拿到关键 Cookie
+                    for _ in 0..<60 {
+                        try? await Task.sleep(nanoseconds: 2_000_000_000)
+                        if captured { return }
+                        if await WebCookieGrabber.hasLoginCookie(domain: cookieDomain) {
+                            await capture(manual: false)
+                            return
+                        }
                     }
                 }
             }
-            .alert("没有读到登录 Cookie", isPresented: $noCookieHint) {
-                Button("知道了", role: .cancel) {}
-            } message: {
-                Text("可能还没登录完成，或者该平台把登录态存在了 localStorage。可以退回「手动粘贴 Cookie」的方式。")
+            .alert(isPresented: $noCookieHint) {
+                Alert(
+                    title: Text("没有读到登录 Cookie"),
+                    message: Text("可能还没登录完成，或者该平台把登录态存在了 localStorage。可以退回「手动粘贴 Cookie」的方式。"),
+                    dismissButton: .default(Text("知道了"))
+                )
             }
         }
     }
@@ -139,7 +143,7 @@ struct WebLoginScreen: View {
         }
         captured = true
         onCaptured(header, "")
-        dismiss()
+        dismiss.wrappedValue.dismiss()
     }
 }
 

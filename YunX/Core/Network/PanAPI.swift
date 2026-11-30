@@ -71,6 +71,7 @@ enum PanRegistry {
         case .quark: return QuarkFamily.quark
         case .uc: return QuarkFamily.uc
         case .ilanzou: return ILanzouAdapter.shared
+        case .lanzou: return LanzouAdapter.shared
         default: return nil
         }
     }

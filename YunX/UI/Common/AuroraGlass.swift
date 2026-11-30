@@ -21,7 +21,7 @@ struct GlassSurface<S: InsettableShape>: View {
 
     var body: some View {
         shape
-            .fill(.ultraThinMaterial)
+            .fill(Color.white.opacity(0.72))
             .overlay(
                 shape.fill(
                     LinearGradient(

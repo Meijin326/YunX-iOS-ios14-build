@@ -17,7 +17,7 @@ struct PlatformIcon: View {
             .overlay(
                 Image(systemName: systemIcon)
                     .font(.system(size: size * 0.42, weight: .medium))
-                    .foregroundStyle(tint)
+                    .foregroundColor(tint)
             )
     }
 }
@@ -40,7 +40,7 @@ struct PlatformBadge: View {
                 .font(AuroraFont.labelSmall)
                 .lineLimit(1)
         }
-        .foregroundStyle(tint)
+        .foregroundColor(tint)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
         .background(Capsule().fill(tint.tint(0.12)))
@@ -80,13 +80,12 @@ struct StatTile: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
                 .font(AuroraFont.labelSmall)
-                .foregroundStyle(Aurora.muted)
+                .foregroundColor(Aurora.muted)
             Text(value)
                 .font(AuroraFont.titleMedium)
-                .foregroundStyle(tint)
+                .foregroundColor(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -102,7 +101,7 @@ struct TinyChip: View {
     var body: some View {
         Text(text)
             .font(.system(size: 10.5, weight: .medium))
-            .foregroundStyle(tint)
+            .foregroundColor(tint)
             .padding(.horizontal, 7)
             .padding(.vertical, 2.5)
             .background(Capsule().fill(tint.tint(0.10)))
@@ -118,24 +117,30 @@ struct MultiLineInput: View {
     var placeholder: String
     var minHeight: CGFloat = 96
 
+    // iOS 14 兼容：TextEditor 背景透明（iOS 16 的 .scrollContentBackground(.hidden) 不可用）
+    init(text: Binding<String>, placeholder: String, minHeight: CGFloat = 96) {
+        self._text = text
+        self.placeholder = placeholder
+        self.minHeight = minHeight
+        UITextView.appearance().backgroundColor = UIColor.clear
+    }
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             if text.isEmpty {
                 Text(placeholder)
                     .font(AuroraFont.bodyMedium)
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
                     .padding(.top, 8)
                     .padding(.leading, 5)
                     .allowsHitTesting(false)
             }
             TextEditor(text: $text)
                 .font(AuroraFont.bodyMedium)
-                .foregroundStyle(Aurora.ink)
-                .scrollContentBackground(.hidden)
-                .scrollDisabled(true)
+                .foregroundColor(Aurora.ink)
                 .frame(minHeight: minHeight, alignment: .topLeading)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
+                .autocapitalization(.none)
+                .disableAutocorrection(true)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
@@ -163,12 +168,12 @@ struct SheetScaffold<Content: View>: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title)
                             .font(AuroraFont.titleLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                             .lineLimit(2)
                         if let subtitle {
                             Text(subtitle)
                                 .font(AuroraFont.bodySmall)
-                                .foregroundStyle(Aurora.inkSoft)
+                                .foregroundColor(Aurora.inkSoft)
                                 .lineLimit(2)
                         }
                     }
@@ -208,7 +213,7 @@ struct BlockingLoading: View {
                     .tint(Aurora.brand)
                 Text(text)
                     .font(AuroraFont.labelMedium)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -235,7 +240,7 @@ struct SelectDot: View {
             if isOn {
                 Image(systemName: "checkmark")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color.white)
+                    .foregroundColor(Color.white)
             }
         }
     }
@@ -267,13 +272,16 @@ struct RemoteThumbnail: View {
             } else {
                 Image(systemName: failed ? systemIcon : "photo")
                     .font(.system(size: size * 0.34, weight: .regular))
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
             }
         }
         .frame(width: size, height: size)
-        .task(id: url) {
-            await load()
-        }
+        .onAppear { loadCompat() }
+        .onChange(of: url) { _ in loadCompat() }
+    }
+
+    private func loadCompat() {
+        Task { await load() }
     }
 
     private func load() async {
@@ -286,7 +294,7 @@ struct RemoteThumbnail: View {
             return
         }
         do {
-            let (data, _) = try await URLSession.shared.data(from: target)
+            let (data, _) = try await Self.fetchData(URLRequest(url: target))
             guard let decoded = UIImage(data: data) else {
                 failed = true
                 return
@@ -295,6 +303,21 @@ struct RemoteThumbnail: View {
             image = decoded
         } catch {
             failed = true
+        }
+    }
+
+    /// iOS 14 兼容：URLSession 的 async data(from:) 是 iOS 15+，用 dataTask 回调包一层
+    static func fetchData(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        try await withCheckedThrowingContinuation { continuation in
+            URLSession.shared.dataTask(with: request) { data, response, error in
+                if let error = error {
+                    continuation.resume(throwing: error)
+                } else if let data = data, let response = response {
+                    continuation.resume(returning: (data, response))
+                } else {
+                    continuation.resume(throwing: URLError(.badServerResponse))
+                }
+            }.resume()
         }
     }
 }
@@ -341,7 +364,7 @@ struct RemoteImageFill: View {
                     VStack(spacing: 6) {
                         Image(systemName: failed ? systemIcon : "photo")
                             .font(.system(size: 22))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                         if !failed {
                             ProgressView().scaleEffect(0.7).tint(Aurora.muted)
                         }
@@ -353,7 +376,8 @@ struct RemoteImageFill: View {
         .frame(maxWidth: .infinity)
         .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .task(id: url) { await load() }
+        .onAppear { Task { await load() } }
+        .onChange(of: url) { _ in Task { await load() } }
     }
 
     private func load() async {
@@ -388,7 +412,7 @@ enum RemoteImageLoader {
             request.setValue(value, forHTTPHeaderField: name)
         }
         request.timeoutInterval = 25
-        guard let (data, _) = try? await URLSession.shared.data(for: request),
+        guard let (data, _) = try? await RemoteThumbnail.fetchData(request),
               let decoded = UIImage(data: data) else { return nil }
         ImageCache.shared.setObject(decoded, forKey: key)
         return decoded
@@ -427,7 +451,8 @@ struct RemoteImageTile: View {
                 }
             }
             .contentShape(Rectangle())
-            .task(id: url) { await reload() }
+            .onAppear { Task { await reload() } }
+            .onChange(of: url) { _ in Task { await reload() } }
     }
 
     /// 边长已确定，圆角按黄金比例直接由边长算出，不再做二级测量。
@@ -448,7 +473,7 @@ struct RemoteImageTile: View {
                 VStack(spacing: 6) {
                     Image(systemName: failed ? systemIcon : "photo")
                         .font(.system(size: max(16, side * 0.14)))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                     if !failed {
                         ProgressView().scaleEffect(0.7).tint(Aurora.muted)
                     }
@@ -485,11 +510,11 @@ struct SectionHeader: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(AuroraFont.labelLarge)
-                .foregroundStyle(Aurora.inkSoft)
+                .foregroundColor(Aurora.inkSoft)
             if let hint {
                 Text(hint)
                     .font(AuroraFont.labelSmall)
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
             }
             Spacer(minLength: 0)
             if let action {

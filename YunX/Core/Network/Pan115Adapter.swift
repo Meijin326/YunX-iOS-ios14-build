@@ -57,10 +57,12 @@ final class Pan115Adapter: PanAPI {
     private let client = HTTPClient.desktop
 
     /// 客户端 UA（进程内共享单例，取链前由 refreshClientVersion 刷新一次）
-    private var clientUA = "Mozilla/5.0 115Browser/\(Self.clientUAVersionFallback)"
+    private var clientUA = ""
     private var clientVersionFetched = false
 
-    private init() {}
+    private init() {
+        clientUA = "Mozilla/5.0 115Browser/" + Self.clientUAVersionFallback
+    }
 
     // MARK: - 1. 打开分享
 

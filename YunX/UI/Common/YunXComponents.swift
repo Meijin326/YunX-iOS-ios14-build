@@ -193,7 +193,6 @@ struct SheetScaffold<Content: View>: View {
                     .padding(.horizontal, AuroraMetrics.pagePadding)
                     .padding(.bottom, 28)
                 }
-                .scrollIndicators(.hidden)
             }
         }
     }
@@ -210,7 +209,6 @@ struct BlockingLoading: View {
             Color.black.opacity(0.06).ignoresSafeArea()
             HStack(spacing: 10) {
                 ProgressView()
-                    .tint(Aurora.brand)
                 Text(text)
                     .font(AuroraFont.labelMedium)
                     .foregroundColor(Aurora.ink)
@@ -366,7 +364,7 @@ struct RemoteImageFill: View {
                             .font(.system(size: 22))
                             .foregroundColor(Aurora.muted)
                         if !failed {
-                            ProgressView().scaleEffect(0.7).tint(Aurora.muted)
+                            ProgressView().scaleEffect(0.7)
                         }
                     }
                     .frame(width: geo.size.width, height: geo.size.height)
@@ -475,7 +473,7 @@ struct RemoteImageTile: View {
                         .font(.system(size: max(16, side * 0.14)))
                         .foregroundColor(Aurora.muted)
                     if !failed {
-                        ProgressView().scaleEffect(0.7).tint(Aurora.muted)
+                        ProgressView().scaleEffect(0.7)
                     }
                 }
             }

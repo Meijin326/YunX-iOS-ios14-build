@@ -4,6 +4,7 @@ import UIKit
 /// Aurora UI 输入框：白底、14pt 圆角、聚焦时品牌色描边。
 ///
 /// 对应 Material 的 `OutlinedTextField`。
+/// iOS 14 兼容：FocusState 是 iOS 15+，改用 @State + onEditingChanged。
 struct AuroraTextField: View {
 
     let placeholder: String
@@ -14,26 +15,25 @@ struct AuroraTextField: View {
     var keyboardType: UIKeyboardType = .default
     var onTrailingTap: (() -> Void)? = nil
 
-    @FocusState var isFocused: Bool
+    @State private var isFocused: Bool = false
 
     var body: some View {
         HStack(spacing: 8) {
             if let systemIcon {
                 Image(systemName: systemIcon)
                     .font(.system(size: 15))
-                    .foregroundStyle(Aurora.inkSoft)
+                    .foregroundColor(Aurora.inkSoft)
             }
 
             ZStack(alignment: .leading) {
                 if text.isEmpty {
                     Text(placeholder)
                         .font(AuroraFont.bodyMedium)
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                         .allowsHitTesting(false)
                 }
                 field
             }
-            .focused($isFocused)
 
             if let trailingSystemIcon {
                 Button {
@@ -41,7 +41,7 @@ struct AuroraTextField: View {
                 } label: {
                     Image(systemName: trailingSystemIcon)
                         .font(.system(size: 15))
-                        .foregroundStyle(Aurora.inkSoft)
+                        .foregroundColor(Aurora.inkSoft)
                         .frame(width: 28, height: 28)
                         .contentShape(Rectangle())
                 }
@@ -61,16 +61,19 @@ struct AuroraTextField: View {
     @ViewBuilder
     private var field: some View {
         if isSecure {
-            SecureField("", text: $text)
+            SecureField("", text: $text, onCommit: { isFocused = false })
                 .font(AuroraFont.bodyMedium)
-                .foregroundStyle(Aurora.ink)
+                .foregroundColor(Aurora.ink)
+                .onTapGesture { isFocused = true }
         } else {
-            TextField("", text: $text)
+            TextField("", text: $text, onEditingChanged: { editing in
+                isFocused = editing
+            })
                 .font(AuroraFont.bodyMedium)
-                .foregroundStyle(Aurora.ink)
+                .foregroundColor(Aurora.ink)
                 .keyboardType(keyboardType)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
+                .autocapitalization(.none)
+                .disableAutocorrection(true)
         }
     }
 }

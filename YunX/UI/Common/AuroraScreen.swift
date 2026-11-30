@@ -25,8 +25,7 @@ struct AuroraScreen<Top: View, Content: View, Bar: View>: View {
             VStack(spacing: 0) {
                 topBar()
                 content()
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Spacer(minLength: 0)
                 bar()
                     .padding(.horizontal, AuroraMetrics.pagePadding)
                     .padding(.top, 6)
@@ -59,6 +58,6 @@ struct AuroraScrollView<Content: View>: View {
             .padding(.top, 4)
             .padding(.bottom, bottomInset)
         }
-        .scrollIndicators(.hidden)
+        
     }
 }

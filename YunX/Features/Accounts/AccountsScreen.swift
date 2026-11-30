@@ -131,15 +131,15 @@ struct AccountsScreen: View {
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
-            .scrollIndicators(.hidden)
+            
         }
         .sheet(item: $sheet) { target in
             AccountFlowSheet(target: target)
-                .presentationDetents([.large])
+                
         }
         .sheet(isPresented: $showBackup) {
             BackupSheet()
-                .presentationDetents([.large])
+                
         }
     }
 
@@ -154,14 +154,14 @@ struct AccountsScreen: View {
                     HStack(spacing: 6) {
                         Text(platform.displayName)
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         if !platform.isImplemented {
                             TinyChip(text: "适配中", tint: Aurora.muted)
                         }
                     }
                     Text(account?.subtitle ?? "未登录")
                         .font(.system(size: 11))
-                        .foregroundStyle(account == nil ? Aurora.muted : Aurora.inkSoft)
+                        .foregroundColor(account == nil ? Aurora.muted : Aurora.inkSoft)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -176,7 +176,7 @@ struct AccountsScreen: View {
                         } label: {
                             Image(systemName: "ellipsis")
                                 .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Aurora.inkSoft)
+                                .foregroundColor(Aurora.inkSoft)
                                 .frame(width: 34, height: 34)
                                 .background(GlassSurface(shape: Circle(), shadowRadius: 6, highlight: 0.3))
                         }
@@ -185,7 +185,7 @@ struct AccountsScreen: View {
                 } else {
                     Text("暂不支持")
                         .font(.system(size: 11))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                 }
             }
         }
@@ -202,7 +202,7 @@ struct AccountsScreen: View {
                     HStack(spacing: 6) {
                         Text(platform.displayName)
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         if !platform.needsLogin {
                             TinyChip(text: "匿名可用", tint: Aurora.success)
                         } else if account != nil {
@@ -213,7 +213,7 @@ struct AccountsScreen: View {
                     }
                     Text(account?.subtitle ?? platform.loginBenefit)
                         .font(.system(size: 11))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                         .lineLimit(2)
                 }
                 Spacer(minLength: 0)
@@ -228,7 +228,7 @@ struct AccountsScreen: View {
                         } label: {
                             Image(systemName: "ellipsis")
                                 .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Aurora.inkSoft)
+                                .foregroundColor(Aurora.inkSoft)
                                 .frame(width: 34, height: 34)
                                 .background(GlassSurface(shape: Circle(), shadowRadius: 6, highlight: 0.3))
                         }
@@ -249,10 +249,10 @@ struct AccountsScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("认证备份")
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         Text("用口令派生密钥，AES-GCM 加密导出 Cookie")
                             .font(.system(size: 11))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                     }
                     Spacer(minLength: 0)
                     SmallTonalButton(text: "管理", systemIcon: "arrow.left.arrow.right") {
@@ -261,7 +261,7 @@ struct AccountsScreen: View {
                 }
                 Text("备份文件里是**明文凭证**的密文副本：口令丢了就解不开，官方也帮不了你。")
                     .font(.system(size: 11))
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
             }
         }
     }
@@ -269,7 +269,7 @@ struct AccountsScreen: View {
     private var disclaimer: some View {
         Text("凭证只保存在本机（钥匙串密钥 + AES-GCM），不会上传到任何服务器。退出登录会立即删除对应记录。")
             .font(.system(size: 11))
-            .foregroundStyle(Aurora.muted)
+            .foregroundColor(Aurora.muted)
             .padding(.horizontal, 6)
             .padding(.top, 8)
     }
@@ -282,7 +282,7 @@ struct AccountsScreen: View {
 struct AccountFlowSheet: View {
 
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var dismiss
 
     let target: AccountTarget
 
@@ -330,15 +330,15 @@ struct AccountFlowSheet: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(target.title)
                         .font(AuroraFont.titleLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                     Text(target.benefit)
                         .font(AuroraFont.bodySmall)
-                        .foregroundStyle(Aurora.inkSoft)
+                        .foregroundColor(Aurora.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 GlassIconButton(systemIcon: "xmark", tint: Aurora.inkSoft, diameter: 30, iconSize: 12) {
-                    dismiss()
+                    dismiss.wrappedValue.dismiss()
                 }
             }
             .padding(.horizontal, 18)
@@ -378,7 +378,7 @@ struct AccountFlowSheet: View {
                                 model.drive.invalidate()
                                 model.show("已退出 \(target.title)", .info)
                             }
-                            dismiss()
+                            dismiss.wrappedValue.dismiss()
                         }
                     }
                     noteCard
@@ -386,7 +386,7 @@ struct AccountFlowSheet: View {
                 .padding(.horizontal, AuroraMetrics.pagePadding)
                 .padding(.bottom, 24)
             }
-            .scrollIndicators(.hidden)
+            
         }
     }
 
@@ -403,17 +403,17 @@ struct AccountFlowSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(danger ? Aurora.rose : Aurora.ink)
+                        .foregroundColor(danger ? Aurora.rose : Aurora.ink)
                     Text(subtitle)
                         .font(.system(size: 11))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Aurora.outline)
+                    .foregroundColor(Aurora.outline)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 12)
@@ -427,10 +427,10 @@ struct AccountFlowSheet: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("关于凭证安全")
                 .font(AuroraFont.labelMedium)
-                .foregroundStyle(Aurora.inkSoft)
+                .foregroundColor(Aurora.inkSoft)
             Text("Cookie 只会用于向对应平台发起请求；存储时用钥匙串里的设备密钥做 AES-GCM 加密，App 卸载即失效。")
                 .font(.system(size: 11))
-                .foregroundStyle(Aurora.muted)
+                .foregroundColor(Aurora.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 6)
@@ -462,11 +462,11 @@ struct AccountFlowSheet: View {
             HStack {
                 Text("粘贴 Cookie")
                     .font(AuroraFont.titleLarge)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
                 Spacer()
                 TextLinkButton(text: "返回") { step = .method }
                 GlassIconButton(systemIcon: "xmark", tint: Aurora.inkSoft, diameter: 30, iconSize: 12) {
-                    dismiss()
+                    dismiss.wrappedValue.dismiss()
                 }
             }
             .padding(.horizontal, 18)
@@ -479,7 +479,7 @@ struct AccountFlowSheet: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("在电脑浏览器登录 \(target.title)，打开开发者工具 → Network → 任意请求 → 复制 Request Headers 里的 Cookie 整行。")
                                 .font(AuroraFont.bodySmall)
-                                .foregroundStyle(Aurora.inkSoft)
+                                .foregroundColor(Aurora.inkSoft)
                                 .fixedSize(horizontal: false, vertical: true)
                             MultiLineInput(
                                 text: $cookieInput,
@@ -500,13 +500,13 @@ struct AccountFlowSheet: View {
 
                     Text("校验会向平台问一次「我是谁」：Cookie 无效时不会保存，避免留下一条永远解析失败的账号。")
                         .font(.system(size: 11))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                         .padding(.horizontal, 6)
                 }
                 .padding(.horizontal, AuroraMetrics.pagePadding)
                 .padding(.bottom, 24)
             }
-            .scrollIndicators(.hidden)
+            
         }
     }
 
@@ -529,7 +529,7 @@ struct AccountFlowSheet: View {
                 // 新登录的网盘要能被网盘页立刻用上
                 model.drive.invalidate()
                 model.show("已保存 \(platform.displayName) 账号", .success)
-                dismiss()
+                dismiss.wrappedValue.dismiss()
             case .video(let platform):
                 let resolvedName = await VideoResolveService.validateCookie(trimmed, for: platform)
                 guard let resolvedName else {
@@ -543,7 +543,7 @@ struct AccountFlowSheet: View {
                     method: method
                 )
                 model.show("已保存 \(platform.displayName) 账号", .success)
-                dismiss()
+                dismiss.wrappedValue.dismiss()
             }
         }
     }
@@ -554,7 +554,7 @@ struct AccountFlowSheet: View {
 struct BackupSheet: View {
 
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var dismiss
 
     @State private var passphrase = ""
     @State private var showImporter = false
@@ -569,7 +569,7 @@ struct BackupSheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("设置一个口令（至少 6 位）")
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                     AuroraTextField(
                         placeholder: "备份口令",
                         text: $passphrase,
@@ -578,7 +578,7 @@ struct BackupSheet: View {
                     )
                     Text("导出文件格式：YNXBK1 + salt + AES-GCM 密文；导入时可跨设备恢复全部账号。")
                         .font(.system(size: 11))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                 }
             }
 
@@ -594,13 +594,13 @@ struct BackupSheet: View {
             if let message {
                 Text(message)
                     .font(AuroraFont.bodySmall)
-                    .foregroundStyle(Aurora.inkSoft)
+                    .foregroundColor(Aurora.inkSoft)
                     .padding(.horizontal, 6)
             }
 
             Text("已保存 \(model.accounts.accounts.count) 个账号")
                 .font(.system(size: 11))
-                .foregroundStyle(Aurora.muted)
+                .foregroundColor(Aurora.muted)
                 .padding(.horizontal, 6)
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.data], allowsMultipleSelection: false) { result in

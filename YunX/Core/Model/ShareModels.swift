@@ -93,7 +93,8 @@ enum SharePlatform: String, CaseIterable, Codable, Identifiable {
     /// 而不是转圈到超时 —— 这比假装支持更诚实。
     var isImplemented: Bool {
         switch self {
-        case .quark, .uc, .ilanzou, .lanzou: return true
+        case .quark, .uc, .ilanzou, .lanzou, .pan123, .pan115,
+             .xunlei, .baidu, .c139, .guangya: return true
         default: return false
         }
     }

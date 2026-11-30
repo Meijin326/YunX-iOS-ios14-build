@@ -34,27 +34,19 @@ struct ResolveScreen: View {
         }
         .sheet(item: linkSheetBinding) { sheet in
             LinkSheetView(sheet: sheet)
-                .presentationDetents([.medium, .large])
+                
         }
         .sheet(isPresented: $showBookmarks) {
             BookmarkSheet()
-                .presentationDetents([.medium, .large])
+                
         }
-        .alert("该分享需要提取码", isPresented: passcodePromptBinding) {
-            TextField("提取码", text: $passcodeInput)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            Button("取消", role: .cancel) {
-                passcodeInput = ""
-            }
-            Button("确定") {
-                let code = passcodeInput
-                passcodeInput = ""
+        .modifier(PasscodePrompt(
+            isPresented: passcodePromptBinding,
+            input: $passcodeInput,
+            onSubmit: { code in
                 Task { await resolve.submitPasscode(code) }
             }
-        } message: {
-            Text("请输入分享者提供的提取码（一般在文案里）")
-        }
+        ))
     }
 
     // MARK: 输入表单
@@ -86,10 +78,10 @@ struct ResolveScreen: View {
                             HStack(spacing: 6) {
                                 Image(systemName: "link")
                                     .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(Aurora.brand)
+                                    .foregroundColor(Aurora.brand)
                                 Text("分享链接 / 分享文案")
                                     .font(AuroraFont.labelLarge)
-                                    .foregroundStyle(Aurora.ink)
+                                    .foregroundColor(Aurora.ink)
                                 Spacer(minLength: 0)
                                 if !resolve.detectedLabel.isEmpty {
                                     PlatformBadge(text: resolve.detectedLabel, tint: Aurora.teal, systemIcon: "checkmark.circle.fill")
@@ -132,8 +124,8 @@ struct ResolveScreen: View {
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
-            .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively)
+            
+            
         }
         .onChange(of: resolve.input) { _ in
             resolve.detect()
@@ -148,14 +140,14 @@ struct ResolveScreen: View {
                 HStack(spacing: 6) {
                     Image(systemName: "doc.on.clipboard.fill")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Aurora.teal)
+                        .foregroundColor(Aurora.teal)
                     Text("剪贴板里有可解析的链接")
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                 }
                 Text(text)
                     .font(AuroraFont.bodySmall)
-                    .foregroundStyle(Aurora.inkSoft)
+                    .foregroundColor(Aurora.inkSoft)
                     .lineLimit(2)
                 HStack(spacing: 10) {
                     SmallTonalButton(text: "解析它", systemIcon: "arrow.right.circle") {
@@ -176,10 +168,10 @@ struct ResolveScreen: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Aurora.warning)
+                .foregroundColor(Aurora.warning)
             Text(message)
                 .font(AuroraFont.bodySmall)
-                .foregroundStyle(Aurora.inkSoft)
+                .foregroundColor(Aurora.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             Button {
@@ -187,7 +179,7 @@ struct ResolveScreen: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
@@ -212,10 +204,10 @@ struct ResolveScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("还没有快捷方式")
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         Text("解析成功后点收藏，就会出现在这里")
                             .font(AuroraFont.bodySmall)
-                            .foregroundStyle(Aurora.inkSoft)
+                            .foregroundColor(Aurora.inkSoft)
                     }
                     Spacer(minLength: 0)
                 }
@@ -231,7 +223,7 @@ struct ResolveScreen: View {
                                 PlatformIcon(systemIcon: "bookmark.fill", tint: bookmark.tint, size: 26)
                                 Text(bookmark.title)
                                     .font(AuroraFont.labelMedium)
-                                    .foregroundStyle(Aurora.ink)
+                                    .foregroundColor(Aurora.ink)
                                     .lineLimit(1)
                             }
                             .padding(.horizontal, 10)
@@ -264,16 +256,16 @@ struct ResolveScreen: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title.isEmpty ? item.link : item.title)
                                 .font(AuroraFont.labelLarge)
-                                .foregroundStyle(Aurora.ink)
+                                .foregroundColor(Aurora.ink)
                                 .lineLimit(1)
                             Text(item.createdAt.formatted("MM-dd HH:mm") + " · " + platformName(for: item))
                                 .font(.system(size: 11))
-                                .foregroundStyle(Aurora.muted)
+                                .foregroundColor(Aurora.muted)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up.left")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 10)
@@ -339,7 +331,7 @@ struct ResolveScreen: View {
 struct LinkSheetView: View {
 
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var dismiss
 
     let sheet: LinkSheetModel
 
@@ -350,12 +342,12 @@ struct LinkSheetView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("下载直链")
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         Text(link.url)
                             .font(.system(size: 11.5, design: .monospaced))
-                            .foregroundStyle(Aurora.inkSoft)
+                            .foregroundColor(Aurora.inkSoft)
                             .lineLimit(5)
-                            .textSelection(.enabled)
+                            
                         HStack(spacing: 10) {
                             SmallTonalButton(text: "复制链接", systemIcon: "doc.on.doc") {
                                 UIPasteboard.general.string = link.url
@@ -367,7 +359,7 @@ struct LinkSheetView: View {
                         }
                         Text("直链通常 15~30 分钟后失效，加入下载后请尽快开始。")
                             .font(.system(size: 11))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                     }
                 }
             }
@@ -377,17 +369,17 @@ struct LinkSheetView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("共 \(sheet.links.count) 个文件")
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         ForEach(sheet.links.indices, id: \.self) { index in
                             HStack {
                                 Text(sheet.links[index].fileName)
                                     .font(AuroraFont.bodySmall)
-                                    .foregroundStyle(Aurora.ink)
+                                    .foregroundColor(Aurora.ink)
                                     .lineLimit(1)
                                 Spacer(minLength: 4)
                                 Text(ByteCountFormatter.string(fromByteCount: max(0, sheet.links[index].size), countStyle: .file))
                                     .font(.system(size: 11))
-                                    .foregroundStyle(Aurora.muted)
+                                    .foregroundColor(Aurora.muted)
                             }
                         }
                     }
@@ -396,10 +388,10 @@ struct LinkSheetView: View {
 
             GradientButton(text: sheet.links.count > 1 ? "全部加入下载" : "开始下载", systemIcon: "arrow.down.circle.fill") {
                 model.resolve.downloadLinksFromSheet()
-                dismiss()
+                dismiss.wrappedValue.dismiss()
             }
 
-            TextLinkButton(text: "关掉", systemIcon: nil) { dismiss() }
+            TextLinkButton(text: "关掉", systemIcon: nil) { dismiss.wrappedValue.dismiss() }
                 .frame(maxWidth: .infinity)
         }
     }
@@ -434,11 +426,11 @@ struct BookmarkSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(bookmark.title)
                                     .font(AuroraFont.labelLarge)
-                                    .foregroundStyle(Aurora.ink)
+                                    .foregroundColor(Aurora.ink)
                                     .lineLimit(1)
                                 Text(bookmark.link)
                                     .font(.system(size: 11))
-                                    .foregroundStyle(Aurora.muted)
+                                    .foregroundColor(Aurora.muted)
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 0)

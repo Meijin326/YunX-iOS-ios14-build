@@ -39,15 +39,15 @@ struct SettingsScreen: View {
                 .padding(.top, 4)
                 .padding(.bottom, 30)
             }
-            .scrollIndicators(.hidden)
+            
         }
         .sheet(isPresented: $showThreads) {
             ThreadSettingsSheet()
-                .presentationDetents([.large])
+                
         }
         .sheet(isPresented: $showAbout) {
             AboutSheet()
-                .presentationDetents([.large])
+                
         }
     }
 
@@ -98,10 +98,10 @@ struct SettingsScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("同时下载任务数")
                     .font(AuroraFont.labelLarge)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
                 Text("超出后排队等待")
                     .font(.system(size: 11))
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
             }
             Spacer(minLength: 0)
             Stepper(
@@ -112,8 +112,8 @@ struct SettingsScreen: View {
             .labelsHidden()
             Text("\(settings.maxConcurrentTasks) 个")
                 .font(AuroraFont.labelMedium)
-                .foregroundStyle(Aurora.brand)
-                .monospacedDigit()
+                .foregroundColor(Aurora.brand)
+                
                 .frame(minWidth: 32, alignment: .trailing)
         }
         .padding(.vertical, 10)
@@ -125,10 +125,10 @@ struct SettingsScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("最小分片大小")
                     .font(AuroraFont.labelLarge)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
                 Text("分片太小反而会拖慢速度")
                     .font(.system(size: 11))
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
             }
             Spacer(minLength: 0)
             Menu {
@@ -139,10 +139,10 @@ struct SettingsScreen: View {
                 HStack(spacing: 4) {
                     Text("\(settings.minChunkMB) MB")
                         .font(AuroraFont.labelMedium)
-                        .foregroundStyle(Aurora.brand)
+                        .foregroundColor(Aurora.brand)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                 }
             }
         }
@@ -188,10 +188,10 @@ struct SettingsScreen: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("下载保存目录")
                             .font(AuroraFont.labelLarge)
-                            .foregroundStyle(Aurora.ink)
+                            .foregroundColor(Aurora.ink)
                         Text(model.downloadFolderPath)
                             .font(.system(size: 10.5, design: .monospaced))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                             .lineLimit(2)
                     }
                     Spacer(minLength: 0)
@@ -207,7 +207,7 @@ struct SettingsScreen: View {
                 }
                 Text("iOS 沙盒里只有 Documents 对「文件」App 可见，所以目录固定在这里：文件 App → 我的 iPhone → 云析 → YunXDownloads。")
                     .font(.system(size: 11))
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -261,10 +261,10 @@ struct SettingsScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("本应用仅供个人学习与技术交流")
                 .font(AuroraFont.labelMedium)
-                .foregroundStyle(Aurora.inkSoft)
+                .foregroundColor(Aurora.inkSoft)
             Text("解析与下载依赖各平台的公开接口；平台改版或提高风控时，对应解析器可能失效。请遵守平台服务条款，下载内容请在 24 小时内删除。")
                 .font(.system(size: 11))
-                .foregroundStyle(Aurora.muted)
+                .foregroundColor(Aurora.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 6)
@@ -287,17 +287,17 @@ struct SettingsScreen: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                     Text(subtitle)
                         .font(.system(size: 11))
-                        .foregroundStyle(Aurora.muted)
+                        .foregroundColor(Aurora.muted)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Aurora.outline)
+                    .foregroundColor(Aurora.outline)
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -311,17 +311,17 @@ struct SettingsScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(AuroraFont.labelLarge)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
                 Text(subtitle)
                     .font(.system(size: 11))
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
             Toggle("", isOn: isOn)
                 .labelsHidden()
-                .tint(Aurora.brand)
+                
         }
         .padding(.vertical, 8)
     }
@@ -338,7 +338,7 @@ struct SettingsScreen: View {
 struct ThreadSettingsSheet: View {
 
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var dismiss
 
     private var settings: AppSettings { model.settings }
 
@@ -351,12 +351,12 @@ struct ThreadSettingsSheet: View {
                             HStack {
                                 Text(DownloadPlatform.displayName(key))
                                     .font(AuroraFont.labelLarge)
-                                    .foregroundStyle(Aurora.ink)
+                                    .foregroundColor(Aurora.ink)
                                 Spacer()
                                 Text("\(settings.threads(for: key))")
                                     .font(AuroraFont.labelMedium)
-                                    .foregroundStyle(Aurora.brand)
-                                    .monospacedDigit()
+                                    .foregroundColor(Aurora.brand)
+                                    
                             }
                             Slider(
                                 value: Binding(
@@ -366,7 +366,7 @@ struct ThreadSettingsSheet: View {
                                 in: 1...128,
                                 step: 1
                             )
-                            .tint(Aurora.brand)
+                            
                         }
                         .padding(.vertical, 2)
                     }
@@ -375,7 +375,7 @@ struct ThreadSettingsSheet: View {
 
             Text("建议：夸克/UC 32；百度给多了容易被风控，建议 8；视频平台（B 站 CDN）16。改完立即生效，已在跑的任务不受影响。")
                 .font(.system(size: 11))
-                .foregroundStyle(Aurora.muted)
+                .foregroundColor(Aurora.muted)
                 .padding(.horizontal, 6)
 
             HStack(spacing: 10) {
@@ -383,7 +383,7 @@ struct ThreadSettingsSheet: View {
                     settings.resetThreads()
                 }
                 SmallTonalButton(text: "完成", systemIcon: "checkmark", expands: true) {
-                    dismiss()
+                    dismiss.wrappedValue.dismiss()
                 }
             }
         }
@@ -394,7 +394,7 @@ struct ThreadSettingsSheet: View {
 
 struct AboutSheet: View {
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var dismiss
 
     var body: some View {
         SheetScaffold(title: "云析 · YunX", subtitle: "网盘分享解析 + 视频解析下载（iOS 原生版）") {
@@ -405,16 +405,16 @@ struct AboutSheet: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("云析")
                                 .font(AuroraFont.titleLarge)
-                                .foregroundStyle(Aurora.ink)
+                                .foregroundColor(Aurora.ink)
                             Text("版本 \(SettingsScreen.version)")
                                 .font(.system(size: 11))
-                                .foregroundStyle(Aurora.muted)
+                                .foregroundColor(Aurora.muted)
                         }
                         Spacer(minLength: 0)
                     }
                     Text("原生 SwiftUI 实现：链接识别、网盘分享浏览、视频/图集解析、Range 分片并发下载与断点续传、凭证加密。")
                         .font(AuroraFont.bodySmall)
-                        .foregroundStyle(Aurora.inkSoft)
+                        .foregroundColor(Aurora.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -423,13 +423,13 @@ struct AboutSheet: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("技术栈")
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                     ForEach(techStack, id: \.self) { item in
                         HStack(alignment: .top, spacing: 6) {
                             Circle().fill(Aurora.brand.opacity(0.5)).frame(width: 4, height: 4).padding(.top, 6)
                             Text(item)
                                 .font(AuroraFont.bodySmall)
-                                .foregroundStyle(Aurora.inkSoft)
+                                .foregroundColor(Aurora.inkSoft)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -440,20 +440,20 @@ struct AboutSheet: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("已接入的解析能力")
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                     Text("网盘：夸克 / UC（分享 token → 目录 → 直链）\n视频：哔哩哔哩、Pixiv、抖音、快手、微博、小红书、AcFun\nGitHub：仓库最新 Release 资源列表")
                         .font(AuroraFont.bodySmall)
-                        .foregroundStyle(Aurora.inkSoft)
+                        .foregroundColor(Aurora.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             Text("本项目参考 CYQawa/YunX（AGPL-3.0）的功能与交互重新实现，仅用于个人学习与技术交流；下载内容版权归原作者所有。")
                 .font(.system(size: 11))
-                .foregroundStyle(Aurora.muted)
+                .foregroundColor(Aurora.muted)
                 .padding(.horizontal, 6)
 
-            TextLinkButton(text: "关闭", systemIcon: nil) { dismiss() }
+            TextLinkButton(text: "关闭", systemIcon: nil) { dismiss.wrappedValue.dismiss() }
                 .frame(maxWidth: .infinity)
         }
     }

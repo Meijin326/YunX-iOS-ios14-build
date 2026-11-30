@@ -479,7 +479,7 @@ final class C139Adapter: PanAPI {
         let source = UnsafeMutablePointer<UInt8>.allocate(capacity: input.count)
         defer { source.deallocate() }
         input.copyBytes(to: source, count: input.count)
-        stream.pointee.src_ptr = source
+        stream.pointee.src_ptr = UnsafePointer<UInt8>(source)
         stream.pointee.src_size = input.count
 
         let bufferSize = 64 * 1024

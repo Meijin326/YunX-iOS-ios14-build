@@ -239,7 +239,7 @@ final class HeadlessWebView: NSObject {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let body = #"{"region":"cn","aid":1768,"needFid":false,"service":"www.ixigua.com","migrate_info":{"ticket":"","source":"node"},"cbUrlProtocol":"https","union":true}"#
         request.httpBody = body.data(using: .utf8)
-        guard let (_, response) = try? await URLSession.shared.data(for: request),
+        guard let (_, response) = try? await AsyncDataCompat.data(for: request),
               let http = response as? HTTPURLResponse,
               http.statusCode == 200 else { return nil }
         let header = http.value(forHTTPHeaderField: "Set-Cookie") ?? ""

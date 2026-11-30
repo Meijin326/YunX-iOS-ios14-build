@@ -118,7 +118,7 @@ struct DriveScreen: View {
                         Capsule().fill(
                             active
                                 ? Aurora.brand
-                                : AnyShapeStyle(Color.white.opacity(0.92))
+                                : Color.white.opacity(0.92)
                         )
                     )
                     .overlay(

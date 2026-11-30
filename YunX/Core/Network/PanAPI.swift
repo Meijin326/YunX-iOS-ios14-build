@@ -72,7 +72,13 @@ enum PanRegistry {
         case .uc: return QuarkFamily.uc
         case .ilanzou: return ILanzouAdapter.shared
         case .lanzou: return LanzouAdapter.shared
-        default: return nil
+        case .pan123: return Pan123Adapter.shared
+        case .pan115: return Pan115Adapter.shared
+        case .xunlei: return XunleiAdapter.shared
+        case .baidu: return BaiduAdapter.shared
+        case .c139: return C139Adapter.shared
+        case .guangya: return GuangYaAdapter.shared
+        case .github: return nil
         }
     }
 

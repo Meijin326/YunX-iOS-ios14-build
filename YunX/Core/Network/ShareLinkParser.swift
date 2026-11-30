@@ -44,47 +44,47 @@ enum ShareLinkParser {
         }
 
         if let id = RegexUtil.firstGroup(quarkShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .quark)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .quark, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(ucShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .uc)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .uc, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(xunleiShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .xunlei)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .xunlei, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(baiduShareId, in: url) {
             // 百度 surl 不含开头的 "1"
             let surl = String(id.dropFirst())
-            return ParsedShare(shareId: surl, pwd: pwd(pwdInURL), platform: .baidu)
+            return ParsedShare(shareId: surl, pwd: pwd(pwdInURL), platform: .baidu, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(c139ShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .c139)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .c139, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(pan123ShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .pan123)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .pan123, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(pan123Sub, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .pan123)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .pan123, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(pan123Srr, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .pan123)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .pan123, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(pan115ShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(passwordIn115URL), platform: .pan115)
+            return ParsedShare(shareId: id, pwd: pwd(passwordIn115URL), platform: .pan115, sourceURL: url)
         }
         // 115 口令：code-提取码 都在路径里
         if let groups = RegexUtil.match(pan115Command, in: url), groups.count > 2 {
-            return ParsedShare(shareId: groups[1], pwd: groups[2], platform: .pan115)
+            return ParsedShare(shareId: groups[1], pwd: groups[2], platform: .pan115, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(guangyaShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .guangya)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInURL), platform: .guangya, sourceURL: url)
         }
         // 优享版必须先判，避免被蓝奏云的域名规则吃掉
         if let id = RegexUtil.firstGroup(ilanzouShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInLanzouURL), platform: .ilanzou)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInLanzouURL), platform: .ilanzou, sourceURL: url)
         }
         if let id = RegexUtil.firstGroup(lanzouShareId, in: url) {
-            return ParsedShare(shareId: id, pwd: pwd(pwdInLanzouURL), platform: .lanzou)
+            return ParsedShare(shareId: id, pwd: pwd(pwdInLanzouURL), platform: .lanzou, sourceURL: url)
         }
         return nil
     }

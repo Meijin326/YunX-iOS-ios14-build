@@ -100,7 +100,7 @@ struct DriveScreen: View {
 
     private var platformSwitcher: some View {
         HStack(spacing: 6) {
-            ForEach(drive.availablePlatforms) { platform in
+            ForEach(drive.availablePlatforms, id: \.self) { platform in
                 let active = platform == drive.platform
                 Button {
                     Task { await drive.switchPlatform(platform) }

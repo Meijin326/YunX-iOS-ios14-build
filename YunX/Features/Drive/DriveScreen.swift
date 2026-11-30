@@ -63,12 +63,12 @@ struct DriveScreen: View {
 
             content
         }
-        .task { await drive.refreshIfNeeded() }
-        .overlay {
-            if drive.busy {
-                busyOverlay
+        .onAppear { Task { await drive.refreshIfNeeded() } }
+        .overlay(
+            VStack {
+                if drive.busy { busyOverlay }
             }
-        }
+        )
     }
 
     // MARK: 标题 / 返回
@@ -111,13 +111,13 @@ struct DriveScreen: View {
                         Text(platform.shortName)
                             .font(AuroraFont.labelMedium)
                     }
-                    .foregroundStyle(active ? Color.white : Aurora.inkSoft)
+                    .foregroundColor(active ? Color.white : Aurora.inkSoft)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(
                         Capsule().fill(
                             active
-                                ? AnyShapeStyle(Aurora.brand)
+                                ? Aurora.brand
                                 : AnyShapeStyle(Color.white.opacity(0.92))
                         )
                     )
@@ -143,10 +143,10 @@ struct DriveScreen: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("已选 \(drive.selected.count) 项")
                     .font(AuroraFont.labelLarge)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
                 Text(drive.selected.count > 0 ? drive.selectedSizeText : "点条目继续选择")
                     .font(.system(size: 11))
-                    .foregroundStyle(Aurora.muted)
+                    .foregroundColor(Aurora.muted)
             }
             Spacer(minLength: 0)
             SmallTonalButton(text: "全选", systemIcon: "checkmark.circle") {
@@ -176,7 +176,7 @@ struct DriveScreen: View {
                     if pair.offset > 0 {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 9, weight: .bold))
-                            .foregroundStyle(Aurora.outline)
+                            .foregroundColor(Aurora.outline)
                     }
                     Button {
                         guard pair.offset != drive.path.count - 1 else { return }
@@ -184,7 +184,7 @@ struct DriveScreen: View {
                     } label: {
                         Text(pair.element.name)
                             .font(AuroraFont.labelMedium)
-                            .foregroundStyle(
+                            .foregroundColor(
                                 pair.offset == drive.path.count - 1 ? Aurora.ink : Aurora.brand
                             )
                             .lineLimit(1)
@@ -222,10 +222,10 @@ struct DriveScreen: View {
         case .loading:
             centered {
                 VStack(spacing: 10) {
-                    ProgressView().tint(Aurora.brand)
+                    ProgressView()
                     Text("正在读取目录…")
                         .font(AuroraFont.bodySmall)
-                        .foregroundStyle(Aurora.inkSoft)
+                        .foregroundColor(Aurora.inkSoft)
                 }
             }
 
@@ -268,10 +268,8 @@ struct DriveScreen: View {
             .padding(.top, 4)
             .padding(.bottom, 20)
         }
-        .scrollIndicators(.hidden)
-        .refreshable {
-            await drive.reload()
-        }
+        
+        
     }
 
     private func row(_ file: DriveFile) -> some View {
@@ -302,20 +300,20 @@ struct DriveScreen: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(file.name)
                         .font(AuroraFont.labelLarge)
-                        .foregroundStyle(Aurora.ink)
+                        .foregroundColor(Aurora.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                     HStack(spacing: 6) {
                         Text(file.sizeText)
                             .font(.system(size: 11))
-                            .foregroundStyle(Aurora.muted)
+                            .foregroundColor(Aurora.muted)
                         if !file.updatedText.isEmpty {
                             Text("·")
                                 .font(.system(size: 11))
-                                .foregroundStyle(Aurora.outline)
+                                .foregroundColor(Aurora.outline)
                             Text(file.updatedText)
                                 .font(.system(size: 11))
-                                .foregroundStyle(Aurora.muted)
+                                .foregroundColor(Aurora.muted)
                         }
                     }
                 }
@@ -325,12 +323,12 @@ struct DriveScreen: View {
                 if file.isFolder {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Aurora.outline)
+                        .foregroundColor(Aurora.outline)
                 } else {
                     // 行本身已经是按钮，这里只放装饰图标；下载走点击或 contextMenu
                     Image(systemName: "arrow.down.circle.fill")
                         .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(Aurora.brand.opacity(0.85))
+                        .foregroundColor(Aurora.brand.opacity(0.85))
                         .frame(width: 30, height: 30)
                 }
             }
@@ -338,7 +336,7 @@ struct DriveScreen: View {
             .padding(.vertical, 10)
             .background(
                 AuroraShape.control
-                    .fill(checked ? Aurora.brand.tint(0.07) : Color.white)
+                    .fill(checked ? Aurora.brand : Color.white)
             )
             .overlay(
                 AuroraShape.control.stroke(
@@ -388,10 +386,10 @@ struct DriveScreen: View {
         ZStack {
             Color.black.opacity(0.05).ignoresSafeArea()
             HStack(spacing: 10) {
-                ProgressView().tint(Aurora.brand)
+                ProgressView()
                 Text(drive.busyText)
                     .font(AuroraFont.labelMedium)
-                    .foregroundStyle(Aurora.ink)
+                    .foregroundColor(Aurora.ink)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 14)

@@ -93,7 +93,7 @@ enum SharePlatform: String, CaseIterable, Codable, Identifiable {
     /// 而不是转圈到超时 —— 这比假装支持更诚实。
     var isImplemented: Bool {
         switch self {
-        case .quark, .uc, .ilanzou: return true
+        case .quark, .uc, .ilanzou, .lanzou: return true
         default: return false
         }
     }
@@ -117,6 +117,8 @@ struct ParsedShare: Equatable {
     let shareId: String
     var pwd: String?
     let platform: SharePlatform
+    /// 原始分享链接（蓝奏云等按域名分站的平台需要它，不能只靠 shareId 猜域名）
+    var sourceURL: String = ""
 
     /// 提取码是否已带上（决定要不要在详情页弹输入框）
     var hasPasscode: Bool {

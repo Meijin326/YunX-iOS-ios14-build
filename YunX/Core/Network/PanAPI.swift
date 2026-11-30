@@ -70,6 +70,7 @@ enum PanRegistry {
         switch platform {
         case .quark: return QuarkFamily.quark
         case .uc: return QuarkFamily.uc
+        case .ilanzou: return ILanzouAdapter.shared
         default: return nil
         }
     }

@@ -14,7 +14,7 @@ import UIKit
 struct MediaPreviewScreen: View {
 
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var dismiss
 
     let media: VideoMedia
 
@@ -45,7 +45,7 @@ struct MediaPreviewScreen: View {
                 bottomBar
             }
         }
-        .task { await load() }
+        .onAppear { Task { await load() } }
         .onDisappear { stopPlayback() }
         .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { _ in
             isPlaying = false
@@ -73,7 +73,7 @@ struct MediaPreviewScreen: View {
                     if let flashGlyph {
                         Image(systemName: flashGlyph)
                             .font(.system(size: 34, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundColor(.white)
                             .frame(width: 84, height: 84)
                             .background(Circle().fill(Color.black.opacity(0.42)))
                             .allowsHitTesting(false)
@@ -123,10 +123,10 @@ struct MediaPreviewScreen: View {
             ScrollView {
                 Text(textContent ?? failedText ?? "加载中…")
                     .font(.system(size: 13, design: .monospaced))
-                    .foregroundStyle(Color.white.opacity(0.92))
+                    .foregroundColor(Color.white.opacity(0.92))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
-                    .textSelection(.enabled)
+                    
             }
             .padding(.top, 60)
             .padding(.bottom, 80)
@@ -141,13 +141,13 @@ struct MediaPreviewScreen: View {
             VStack(spacing: 18) {
                 Image(systemName: "waveform")
                     .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(.white.opacity(isPlaying ? 0.95 : 0.55))
+                    .foregroundColor(.white.opacity(isPlaying ? 0.95 : 0.55))
                     .frame(width: 132, height: 132)
                     .background(Circle().fill(Color.white.opacity(0.10)))
-                    .overlay {
+                    .overlay(
                         Circle()
                             .stroke(Color.white.opacity(0.16), lineWidth: 1)
-                    }
+                    )
 
                 HStack(spacing: 7) {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
@@ -155,7 +155,7 @@ struct MediaPreviewScreen: View {
                     Text(isPlaying ? "播放中" : "点击播放")
                         .font(AuroraFont.controlLabel)
                 }
-                .foregroundStyle(.white)
+                .foregroundColor(.white)
                 .padding(.horizontal, AuroraMetrics.controlButtonHPadding)
                 .frame(height: AuroraMetrics.controlButtonHeight)
                 .background(Capsule().fill(Color.white.opacity(0.14)))
@@ -169,10 +169,10 @@ struct MediaPreviewScreen: View {
         VStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 34))
-                .foregroundStyle(Color.white.opacity(0.6))
+                .foregroundColor(Color.white.opacity(0.6))
             Text(text)
                 .font(AuroraFont.bodyMedium)
-                .foregroundStyle(Color.white.opacity(0.75))
+                .foregroundColor(Color.white.opacity(0.75))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 30)
         }
@@ -183,11 +183,11 @@ struct MediaPreviewScreen: View {
     private var topBar: some View {
         HStack(spacing: 10) {
             Button {
-                dismiss()
+                dismiss.wrappedValue.dismiss()
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundColor(.white)
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(Color.white.opacity(0.16)))
             }
@@ -195,7 +195,7 @@ struct MediaPreviewScreen: View {
 
             Text(media.fileName.isEmpty ? "预览" : media.fileName)
                 .font(AuroraFont.labelLarge)
-                .foregroundStyle(.white)
+                .foregroundColor(.white)
                 .lineLimit(1)
 
             Spacer(minLength: 0)
@@ -206,7 +206,7 @@ struct MediaPreviewScreen: View {
                 } label: {
                     Image(systemName: "square.and.arrow.down")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundColor(.white)
                         .frame(width: 34, height: 34)
                         .background(Circle().fill(Color.white.opacity(0.16)))
                 }
@@ -218,7 +218,7 @@ struct MediaPreviewScreen: View {
             } label: {
                 Image(systemName: "square.and.arrow.up")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundColor(.white)
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(Color.white.opacity(0.16)))
             }
@@ -237,10 +237,10 @@ struct MediaPreviewScreen: View {
             VStack(spacing: 4) {
                 Text(media.sizeText + (media.quality.isEmpty ? "" : " · " + media.quality))
                     .font(AuroraFont.labelMedium)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundColor(.white.opacity(0.85))
                 Text(media.url)
                     .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundColor(.white.opacity(0.5))
                     .lineLimit(1)
             }
         }
@@ -264,7 +264,7 @@ struct MediaPreviewScreen: View {
                     Text(isPlaying ? "暂停" : "播放")
                         .font(AuroraFont.controlLabel)
                 }
-                .foregroundStyle(.white)
+                .foregroundColor(.white)
                 .padding(.horizontal, AuroraMetrics.controlButtonHPadding)
                 .frame(height: AuroraMetrics.controlButtonHeight)
                 .background(Capsule().fill(Color.white.opacity(0.18)))
@@ -279,7 +279,7 @@ struct MediaPreviewScreen: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundColor(.white)
                 .frame(width: 44, height: AuroraMetrics.controlButtonHeight)
                 .background(Capsule().fill(Color.white.opacity(0.12)))
                 .contentShape(Capsule())
@@ -384,7 +384,7 @@ struct MediaPreviewScreen: View {
             request.setValue(value, forHTTPHeaderField: name)
         }
         do {
-            let (data, _) = try await URLSession.shared.data(for: request)
+            let (data, _) = try await AsyncDataCompat.data(for: request)
             guard let decoded = UIImage(data: data) else {
                 failedText = "图片解码失败"
                 return
@@ -405,7 +405,7 @@ struct MediaPreviewScreen: View {
             request.setValue(value, forHTTPHeaderField: name)
         }
         do {
-            let (data, _) = try await URLSession.shared.data(for: request)
+            let (data, _) = try await AsyncDataCompat.data(for: request)
             textContent = String(decoding: data.prefix(200_000), as: UTF8.self)
         } catch {
             failedText = "加载失败：\(error.localizedDescription)"
